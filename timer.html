@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مؤقت المذاكرة</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f4f8; }
+    .card { background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; width: 320px; }
+    #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
+    button { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; }
+    .start { background: #16a34a; }
+    .pause { background: #eab308; }
+    .reset { background: #dc2626; }
+    .nav { margin-top: 20px; display: flex; justify-content: space-between; font-size: 0.9rem; }
+    a { color: #2563eb; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>وقت المذاكرة 📚</h2>
+    <div id="timer">25:00</div>
+    <button class="start" onclick="startTimer()">ابدأ</button>
+    <button class="pause" onclick="pauseTimer()">إيقاف</button>
+    <button class="reset" onclick="resetTimer()">إعادة</button>
+    <div class="nav">
+      <a href="/">🏠 الرئيسية</a>
+      <a href="/stats">📊 الإجمالي</a>
+    </div>
+  </div>
+
+  <script>
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
+    function updateDisplay() {
+      let mins = Math.floor(timeLeft / 60);
+      let secs = timeLeft % 60;
+      document.getElementById('timer').textContent =
+        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (timerId !== null) return;
+      timerId = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateDisplay();
+        } else {
+          pauseTimer();
+          let total = Number(localStorage.getItem('studyMinutes') || 0);
+          localStorage.setItem('studyMinutes', total + 25);
+          alert("أحسنت! تم إضافة 25 دقيقة إلى إجمالي مذاكرتك 🎉");
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() { clearInterval(timerId); timerId = null; }
+    function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateDisplay(); }
+  </script>
+</body>
+</html>
